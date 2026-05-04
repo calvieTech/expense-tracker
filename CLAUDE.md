@@ -18,16 +18,17 @@ This is the starter project for the [Code with Mosh "Claude Code" course](https:
 
 ## Architecture
 
-Single-page React 19 app bundled with Vite 7. The entire application lives in **`src/App.jsx`** — one component owning:
+Single-page React 19 app bundled with Vite 7. `src/main.jsx` mounts `<App />` into `#root` inside `StrictMode`. Styling is plain CSS in `src/App.css` and `src/index.css` — no CSS framework or component library.
 
-- Transaction list state (seeded with hard-coded sample data; **not persisted** — refresh resets everything)
-- Add-transaction form state (description, amount, type, category)
-- Filter state (by type and category)
-- Derived totals (income, expenses, balance) and filtered list, recomputed inline on every render
+**`App.jsx`** is the single stateful root — it owns the `transactions` array (seeded with hard-coded sample data; **not persisted** — refresh resets everything) and passes data down to three presentational components:
 
-`src/main.jsx` mounts `<App />` into `#root` inside `StrictMode`. Styling is plain CSS in `src/App.css` and `src/index.css` — no CSS framework or component library.
+- **`Summary.jsx`** — receives `transactions`, computes `totalIncome`, `totalExpenses`, and `balance` internally, renders the three summary cards
+- **`TransactionForm.jsx`** — owns its own form state (description, amount, type, category); calls the `onAdd(transaction)` prop when submitted; resets itself after each submission
+- **`TransactionList.jsx`** — receives `transactions`, owns filter state (by type and category) internally, renders the filtered table
 
-When the course adds features (extracting components, persistence, charts, etc.), expect this single file to be split up. Keep the data shape consistent: each transaction is `{ id, description, amount, type: "income"|"expense", category, date: "YYYY-MM-DD" }`.
+The `categories` array is currently duplicated in `TransactionForm.jsx` and `TransactionList.jsx` — not yet extracted to a shared constant.
+
+Transaction data shape: `{ id, description, amount: number, type: "income"|"expense", category, date: "YYYY-MM-DD" }`.
 
 ## Lint rule worth knowing
 
